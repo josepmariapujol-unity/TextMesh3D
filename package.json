@@ -4,8 +4,12 @@
   "version": "3.0.0",
   "unity": "7000.0",
   "description": "Convert TrueType and OpenType fonts into 3D meshes, flat surfaces or splines, with kerning, line breaks and undo support. Requires the Universal Render Pipeline (URP).",
+  "documentationUrl": "https://github.com/JosepMariaPujol/TextMesh3D#readme",
+  "changelogUrl": "https://github.com/JosepMariaPujol/TextMesh3D/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/JosepMariaPujol/TextMesh3D/blob/main/LICENSE.md",
   "author": {
-    "name": "Softgraph"
+    "name": "Softgraph",
+    "url": "https://github.com/JosepMariaPujol"
   },
   "license": "MIT",
   "dependencies": {
@@ -29,5 +33,9 @@
     "spline"
   ],
   "category": "Tool",
-  "type": "tool"
+  "type": "tool",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JosepMariaPujol/TextMesh3D.git"
+  }
 }
