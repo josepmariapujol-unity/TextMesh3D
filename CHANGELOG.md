@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ## [3.0.0] - 2026-11-03
 
 ### Breaking changes
+- Requires Unity 7 (7000.0) or newer and the Universal Render Pipeline (URP). The default material uses URP/Lit.
 - `TextMesh3DContainer.Enum` renamed to `OutputMode`; `Function()` renamed to `Generate()` (`Function()` still works but is obsolete).
 - Settings are now properties (`Text`, `Font`, `Output`, `Size`, `Extrusion`, `Material`, `Spacing`, `Kerning`, `GroupOutput`, `CurveSegments`) instead of public fields. Serialized data is unchanged, so existing scenes keep their values.
 - `Size` is now the em size in Unity units, the same for every font. Previously text was about 20× larger for 2048-unit fonts and half that for 1000-unit fonts. To keep the old size of a 2048-unit font, multiply `Size` by 20.48.

@@ -2,8 +2,8 @@
   "name": "com.softgraph.textmesh3d",
   "displayName": "TextMesh3D",
   "version": "3.0.0",
-  "unity": "2022.3",
-  "description": "Convert TrueType and OpenType fonts into 3D meshes, flat surfaces or splines, with kerning, line breaks and undo support.",
+  "unity": "7000.0",
+  "description": "Convert TrueType and OpenType fonts into 3D meshes, flat surfaces or splines, with kerning, line breaks and undo support. Requires the Universal Render Pipeline (URP).",
   "author": {
     "name": "Softgraph"
   },

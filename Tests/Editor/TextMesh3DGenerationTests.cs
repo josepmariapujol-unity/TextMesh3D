@@ -387,7 +387,7 @@ namespace Softgraph.TextMesh3D.Tests
         [Test]
         public void Generate_UsesSharedMaterial_NoInstances()
         {
-            var material = AssetDatabase.LoadAssetAtPath<Material>(PackageRoot + "/Editor/Resources/Materials/FontMaterial.mat");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(PackageRoot + "/Runtime/Materials/FontMaterial.mat");
             Assert.IsNotNull(material);
             var container = Create("A", TextMesh3DContainer.OutputMode.Mesh);
             container.Material = material;

@@ -10,12 +10,15 @@ namespace Softgraph.TextMesh3D.Editor
         const int k_MenuPriority = 30;
 
         // Defaults ship with the package, so load them by exact path (a name search could pick up a project asset).
+        // The material is outside Editor/ folders so it is included in player builds (scenes reference it).
         const string k_PackageRoot = "Packages/com.softgraph.textmesh3d";
-        const string k_DefaultMaterialPath = k_PackageRoot + "/Editor/Resources/Materials/FontMaterial.mat";
+        const string k_DefaultMaterialPath = k_PackageRoot + "/Runtime/Materials/FontMaterial.mat";
         const string k_DefaultFontPath = k_PackageRoot + "/Editor/Resources/Fonts/Roboto.ttf"; // Apache 2.0, freely redistributable
 
         internal static GameObject CreateTextGameObject(GameObject parent)
         {
+            WarnIfNotUrp();
+
             var name = GameObjectUtility.GetUniqueNameForSibling(parent != null ? parent.transform : null, "Text (TextMesh3D)");
             var gameObject = ObjectFactory.CreateGameObject(name, typeof(TextMesh3DContainer));
 
@@ -40,6 +43,18 @@ namespace Softgraph.TextMesh3D.Editor
 
             Selection.activeGameObject = gameObject;
             return gameObject;
+        }
+
+        // TextMesh3D supports URP only (the default material uses URP/Lit). Checked by type name so the editor
+        // assembly doesn't need a hard reference to the URP package.
+        static void WarnIfNotUrp()
+        {
+            var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+            if (pipeline == null || pipeline.GetType().Name != "UniversalRenderPipelineAsset")
+            {
+                Debug.LogWarning("TextMesh3D: this project is not using the Universal Render Pipeline (URP). " +
+                                 "TextMesh3D supports URP only; the default material will render pink.");
+            }
         }
 
         static T LoadDefault<T>(string path) where T : Object

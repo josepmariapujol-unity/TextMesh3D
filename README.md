@@ -19,7 +19,8 @@ TextMesh3D reads TrueType (`.ttf`) and OpenType (`.otf`) fonts and turns text in
 
 ## Requirements
 
-- Unity 2022.3 or newer
+- Unity 7 (7000.0) or newer
+- Universal Render Pipeline (URP). Built-in and HDRP are not supported: the default material uses URP/Lit.
 - Unity Splines 2.8.1 or newer (installed automatically)
 
 ## Getting started
