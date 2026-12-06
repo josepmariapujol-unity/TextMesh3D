@@ -16,6 +16,11 @@ namespace Softgraph.TextMesh3D.Tests
 
         public static string FontPath(string fileName) => PackageRoot + "/Editor/Resources/Fonts/" + fileName;
 
+        /// <summary>A second, different bundled font for tests that switch fonts (serif, so its "H" differs from Roboto's).</summary>
+        public const string SerifPath = PackageRoot + "/Editor/Resources/Fonts/DejaVuSerif.ttf";
+
+        public static Font LoadSerif() => LoadFont(SerifPath);
+
         public static Font LoadFont(string assetPath)
         {
             var font = AssetDatabase.LoadAssetAtPath<Font>(assetPath);

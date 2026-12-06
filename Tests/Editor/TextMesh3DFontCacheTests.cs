@@ -45,9 +45,9 @@ namespace Softgraph.TextMesh3D.Tests
         {
             var container = Create("H");
             Generate(container);
-            int robotoKnots = KnotCount(container); // Roboto "H" is straight lines only, Baskerville's has curved serifs
+            int robotoKnots = KnotCount(container); // DejaVu Serif "H" has serifs, so many more knots than Roboto's
 
-            container.Font = LoadFont(FontPath("Baskerville.ttf"));
+            container.Font = LoadSerif();
             Generate(container);
 
             Assert.AreEqual(2, container.TypefaceParseCount, "A new font must be parsed");
@@ -61,7 +61,7 @@ namespace Softgraph.TextMesh3D.Tests
             Generate(container);
             int robotoKnots = KnotCount(container);
 
-            container.Font = LoadFont(FontPath("Baskerville.ttf"));
+            container.Font = LoadSerif();
             Generate(container);
             container.Font = LoadRoboto();
             Generate(container);
@@ -78,18 +78,18 @@ namespace Softgraph.TextMesh3D.Tests
 
             Undo.IncrementCurrentGroup();
             Undo.RecordObject(container, "Change font");
-            container.Font = LoadFont(FontPath("Baskerville.ttf"));
+            container.Font = LoadSerif();
             // Like the inspector: the font change is recorded on its own, before the font bytes are cached.
             // (Recording across the byte cache would make Undo diff ~30k array elements, which is very slow.)
             Undo.FlushUndoRecordObjects();
-            Generate(container); // caches Baskerville's bytes and typeface; joins the same undo group
+            Generate(container); // caches DejaVu Serif's bytes and typeface; joins the same undo group
             Undo.IncrementCurrentGroup();
 
             Undo.PerformUndo(); // restores Roboto and its font bytes (a new array, so the typeface cache must miss)
             Generate(container);
 
             Assert.AreEqual(LoadRoboto(), container.Font);
-            Assert.AreEqual(robotoKnots, KnotCount(container), "After undo the output must use Roboto, not the cached Baskerville");
+            Assert.AreEqual(robotoKnots, KnotCount(container), "After undo the output must use Roboto, not the cached DejaVu Serif");
         }
 
         [Test]

@@ -111,6 +111,7 @@ This package includes third-party components:
 | System.Numerics.Vectors (.NET, dependency of Typography) | MIT |
 | [Habrador Computational Geometry Library](https://github.com/Habrador/Computational-geometry) (triangulation, modified) | MIT |
 | [Roboto](https://github.com/googlefonts/roboto) font | Apache License 2.0 |
+| [DejaVu Serif](https://dejavu-fonts.github.io) font | Bitstream Vera Fonts license |
 
 Full license texts and copyright notices are in [Third Party Notices.md](Third%20Party%20Notices.md).
 

@@ -161,15 +161,14 @@ namespace Softgraph.TextMesh3D.Tests
 
         // ---------- Font metrics (UnitsPerEm / advance width) ----------
 
-        // Roboto & co. use 2048 units per em, Baskerville uses 1000.
-        static string[] k_Fonts => new[] { "Roboto.ttf", "Baskerville.ttf", "Arial.ttf", "Garamond.ttf" };
+        static string[] k_Fonts => new[] { RobotoPath, SerifPath };
 
         [TestCaseSource(nameof(k_Fonts))]
         public void Layout_PenAdvancesByFontAdvanceWidth(string fontFile)
         {
             const string text = "Hil lo W.";
             const float size = 3f;
-            var path = FontPath(fontFile);
+            var path = fontFile;
             var typeface = LoadTypeface(path);
             // Kerning off: this test checks the plain advance widths (kerning has its own tests)
             var glyphs = Generate(Create(text, TextMesh3DContainer.OutputMode.Spline, size: size, font: LoadFont(path), kerning: false));
@@ -187,7 +186,7 @@ namespace Softgraph.TextMesh3D.Tests
         public void Size_IsEmBased_IndependentOfUnitsPerEm(string fontFile)
         {
             const float size = 1f;
-            var path = FontPath(fontFile);
+            var path = fontFile;
             var typeface = LoadTypeface(path);
             var mesh = GetMesh(Generate(Create("H", TextMesh3DContainer.OutputMode.Surface, size: size, font: LoadFont(path)))[0]);
 
@@ -199,25 +198,22 @@ namespace Softgraph.TextMesh3D.Tests
             Assert.That(mesh.bounds.max.z, Is.InRange(0.55f * size, 0.85f * size), "Cap height should be ~0.7 em");
         }
 
-        // Every bundled font x a spread of glyphs (straight, curved, holes). Garamond and Baskerville have dense
-        // outlines that used to triangulate into empty meshes.
+        // Every test font x a spread of glyphs (straight, curved, holes). Fonts with dense outlines (e.g. serif
+        // Garamonds) used to triangulate into empty meshes.
         static IEnumerable<TestCaseData> AllFontGlyphs()
         {
-            var dir = System.IO.Path.GetFullPath(PackageRoot + "/Editor/Resources/Fonts");
-            foreach (var file in System.IO.Directory.GetFiles(dir))
+            foreach (var path in k_Fonts)
             {
-                var ext = System.IO.Path.GetExtension(file).ToLowerInvariant();
-                if (ext != ".ttf" && ext != ".otf") continue;
-                var name = System.IO.Path.GetFileName(file);
+                var name = System.IO.Path.GetFileName(path);
                 foreach (var ch in "AHOBeg8aRS")
-                    yield return new TestCaseData(name, ch.ToString()).SetName($"Surface_CoversGlyphOutline({name}, {ch})");
+                    yield return new TestCaseData(path, ch.ToString()).SetName($"Surface_CoversGlyphOutline({name}, {ch})");
             }
         }
 
         [TestCaseSource(nameof(AllFontGlyphs))]
         public void Surface_CoversGlyphOutline(string fontFile, string glyph)
         {
-            var mesh = GetMesh(Generate(Create(glyph, TextMesh3DContainer.OutputMode.Surface, size: 1f, font: LoadFont(FontPath(fontFile))))[0]);
+            var mesh = GetMesh(Generate(Create(glyph, TextMesh3DContainer.OutputMode.Surface, size: 1f, font: LoadFont(fontFile)))[0]);
             AssertValidMesh(mesh);
 
             MeasureAreas(mesh, out var up, out var down, out _);
@@ -231,29 +227,23 @@ namespace Softgraph.TextMesh3D.Tests
 
         // ---------- Holes / contour classification ----------
 
-        // Expected = outlines - holes. Helvetica and Futura list the holes before the outline, which used to
-        // make the mesher fill one counter of "B", "8", "&", "$". "%" used to give each ring the other's hole.
-        [TestCase("Roboto.ttf", "H", 1)]
-        [TestCase("Roboto.ttf", "O", 0)]
-        [TestCase("Roboto.ttf", "B", -1)]
-        [TestCase("Roboto.ttf", "i", 2)]
-        [TestCase("Roboto.ttf", "8", -1)]
-        [TestCase("Roboto.ttf", "%", 1)]
-        [TestCase("Roboto.ttf", "@", 0)]
-        [TestCase("Helvetica.ttf", "B", -1)]
-        [TestCase("Helvetica.ttf", "8", -1)]
-        [TestCase("Helvetica.ttf", "&", -1)]
-        [TestCase("Helvetica.ttf", "$", -1)]
-        [TestCase("Helvetica.ttf", "%", 1)]
-        [TestCase("Futura.ttf", "B", -1)]
-        [TestCase("Futura.ttf", "&", -1)]
-        [TestCase("Futura.ttf", "%", 1)]
-        [TestCase("ComicSans.TTF", "&", -1)]
-        [TestCase("ComicSans.TTF", "$", -1)]
-        [TestCase("Arial.ttf", "%", 1)]
-        public void Surface_HasCorrectNumberOfHoles(string fontFile, string glyph, int outlinesMinusHoles)
+        // Expected = outlines - holes. DejaVu Serif lists the holes before the outline (like Helvetica and Futura),
+        // which used to make the mesher fill one counter of "B", "8", "$". "%" used to give each ring the other's hole.
+        [TestCase(RobotoPath, "H", 1)]
+        [TestCase(RobotoPath, "O", 0)]
+        [TestCase(RobotoPath, "B", -1)]
+        [TestCase(RobotoPath, "i", 2)]
+        [TestCase(RobotoPath, "8", -1)]
+        [TestCase(RobotoPath, "%", 1)]
+        [TestCase(RobotoPath, "@", 0)]
+        [TestCase(SerifPath, "B", -1)]
+        [TestCase(SerifPath, "8", -1)]
+        [TestCase(SerifPath, "&", 0)]
+        [TestCase(SerifPath, "$", -1)]
+        [TestCase(SerifPath, "%", 1)]
+        public void Surface_HasCorrectNumberOfHoles(string fontPath, string glyph, int outlinesMinusHoles)
         {
-            var mesh = GetMesh(Generate(Create(glyph, TextMesh3DContainer.OutputMode.Surface, font: LoadFont(FontPath(fontFile))))[0]);
+            var mesh = GetMesh(Generate(Create(glyph, TextMesh3DContainer.OutputMode.Surface, font: LoadFont(fontPath)))[0]);
             Assert.AreEqual(outlinesMinusHoles, UpFacingEulerCharacteristic(mesh),
                 "Euler characteristic of the cap (outlines - holes) is wrong: a hole was filled or assigned to the wrong outline");
         }
@@ -262,8 +252,8 @@ namespace Softgraph.TextMesh3D.Tests
         [TestCase("%")]
         public void Mesh_TopCapHasCorrectNumberOfHoles(string glyph)
         {
-            var surface = GetMesh(Generate(Create(glyph, TextMesh3DContainer.OutputMode.Surface, font: LoadFont(FontPath("Helvetica.ttf"))))[0]);
-            var solid = GetMesh(Generate(Create(glyph, TextMesh3DContainer.OutputMode.Mesh, font: LoadFont(FontPath("Helvetica.ttf"))))[0]);
+            var surface = GetMesh(Generate(Create(glyph, TextMesh3DContainer.OutputMode.Surface, font: LoadSerif()))[0]);
+            var solid = GetMesh(Generate(Create(glyph, TextMesh3DContainer.OutputMode.Mesh, font: LoadSerif()))[0]);
 
             // Up-facing triangles of the solid are just the top cap, so it must match the surface.
             Assert.AreEqual(UpFacingEulerCharacteristic(surface), UpFacingEulerCharacteristic(solid));
@@ -478,7 +468,7 @@ namespace Softgraph.TextMesh3D.Tests
 
             Undo.IncrementCurrentGroup();
             Undo.RecordObject(container, "Change font");
-            container.Font = LoadFont(FontPath("Baskerville.ttf"));
+            container.Font = LoadSerif();
             var watch = System.Diagnostics.Stopwatch.StartNew();
             container.Generate(); // caches the new font file while the record above is pending, then flushes
             Undo.FlushUndoRecordObjects();

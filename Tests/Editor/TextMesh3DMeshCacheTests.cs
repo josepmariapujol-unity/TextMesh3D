@@ -81,7 +81,7 @@ namespace Softgraph.TextMesh3D.Tests
             yield return new TestCaseData(new System.Action<TextMesh3DContainer>(c => c.CurveSegments = 8)).SetName("Rebuilds_WhenCurveSegmentsChange");
             yield return new TestCaseData(new System.Action<TextMesh3DContainer>(c => c.Plane = TextMesh3DContainer.TextPlane.XY)).SetName("Rebuilds_WhenPlaneChanges");
             yield return new TestCaseData(new System.Action<TextMesh3DContainer>(c => c.Output = TextMesh3DContainer.OutputMode.Surface)).SetName("Rebuilds_WhenOutputChanges");
-            yield return new TestCaseData(new System.Action<TextMesh3DContainer>(c => c.Font = LoadFont(FontPath("Baskerville.ttf")))).SetName("Rebuilds_WhenFontChanges");
+            yield return new TestCaseData(new System.Action<TextMesh3DContainer>(c => c.Font = LoadSerif())).SetName("Rebuilds_WhenFontChanges");
         }
 
         [TestCaseSource(nameof(ShapeChanges))]

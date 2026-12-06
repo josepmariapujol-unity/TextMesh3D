@@ -7,9 +7,7 @@ using static Softgraph.TextMesh3D.Tests.TextMesh3DTestUtility;
 namespace Softgraph.TextMesh3D.Tests
 {
     /// <summary>
-    /// Kerning values are checked against fontTools (independent of Typography), so both kerning sources are covered:
-    /// GPOS 'kern' feature (Roboto, Helvetica, Arial) and the legacy 'kern' table (Futura, Garamond, Rockwell).
-    /// Baskerville, Comic Sans and Times New Roman have no kerning data.
+    /// Kerning values are checked against fontTools (independent of Typography), using Roboto's GPOS 'kern' feature.
     /// </summary>
     class TextMesh3DKerningTests
     {
@@ -31,15 +29,7 @@ namespace Softgraph.TextMesh3D.Tests
         }
 
         // Kerning in font units, from fontTools: AV, To, LT, Te
-        [TestCase("Arial.ttf", -152, -227, -152, -227)]
-        [TestCase("Baskerville.ttf", 0, 0, 0, 0)]
-        [TestCase("ComicSans.TTF", 0, 0, 0, 0)]
-        [TestCase("Futura.ttf", -36, -206, -112, -206)]
-        [TestCase("Garamond.ttf", -231, -154, -111, -115)]
-        [TestCase("Helvetica.ttf", -151, -227, -151, -227)]
         [TestCase("Roboto.ttf", -77, -208, -205, -89)]
-        [TestCase("Rockwell.TTF", -123, -123, 0, -102)]
-        [TestCase("Times New Roman.ttf", 0, 0, 0, 0)]
         public void Kerning_MatchesFontData(string fontFile, int av, int to, int lt, int te)
         {
             var typeface = LoadTypeface(FontPath(fontFile));
@@ -56,10 +46,6 @@ namespace Softgraph.TextMesh3D.Tests
         // Expected glyph x positions at Size = 1 (em units), computed with fontTools from the font files.
         [TestCase("Roboto.ttf", "AVA", new[] { 0f, 0.6279f, 1.2383f })]
         [TestCase("Roboto.ttf", "To", new[] { 0f, 0.5054f })]
-        [TestCase("Futura.ttf", "AVA", new[] { 0f, 0.6445f, 1.2451f })]
-        [TestCase("Futura.ttf", "To", new[] { 0f, 0.4082f })]
-        [TestCase("Garamond.ttf", "AVA", new[] { 0f, 0.5645f, 1.1416f })]
-        [TestCase("Garamond.ttf", "To", new[] { 0f, 0.5396f })]
         public void Kerning_GlyphPositions(string fontFile, string text, float[] expectedX)
         {
             var glyphs = Layout(text, fontFile);
